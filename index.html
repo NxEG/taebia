@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تَعبِئة — سجل وقود واستهلاك العربية</title>
+<meta name="description" content="سجّل تعبئات الوقود: عدّاد الكيلومترات واللترات والسعر، ويحسب لك تقدير الاستهلاك لتر/١٠٠ كم وإجمالي المصروف والصيانة الجاية. بلا حساب، بلا إعلانات، يعمل بدون إنترنت.">
+<meta name="theme-color" content="#1b4b42">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <img src="icon.svg" alt="" width="36" height="36">
+  <div><h1>تَعبِئة</h1><p class="tag">سجل وقود واستهلاك العربية</p></div>
+</header>
+<main>
+  <p class="note" role="note"><b>الاستهلاك تقدير، مش قياس.</b> التطبيق بيحسبه من تعبئتين متتاليتين كاملتين، ولو البيانات مش كفاية بيقولك «مش كفاية بيانات» بدل ما يطلّع رقم.</p>
+
+  <section class="card form-card">
+    <h2>تعبئة جديدة</h2>
+    <form id="form" autocomplete="off">
+      <div class="grid">
+        <label class="field">قراءة العدّاد (كم)
+          <input id="km" inputmode="numeric" placeholder="٤٢٠٠٠">
+        </label>
+        <label class="field">اللترات
+          <input id="liters" inputmode="decimal" placeholder="٣٢">
+        </label>
+        <label class="field">سعر اللتر (جنيه)
+          <input id="price" inputmode="decimal" placeholder="١٣٫٥">
+        </label>
+        <label class="field">التاريخ
+          <input id="at" type="datetime-local">
+        </label>
+      </div>
+      <p class="hint" id="athint"></p>
+      <label class="field">ملاحظة — اختياري
+        <input id="note" maxlength="80" placeholder="مثال: بنزين ٩٢ · محطة التعاون">
+      </label>
+      <button class="primary" type="submit">سجّل التعبئة</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+  </section>
+
+  <section class="card" id="stats" aria-live="polite"></section>
+
+  <section class="card">
+    <h2>التعبئات</h2>
+    <ul class="list" id="list"></ul>
+    <div class="actions">
+      <button id="export" class="ghost" type="button">صدّر CSV</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>الصيانة</h2>
+    <label class="field">الصيانة الجاية عند (كم)
+      <input id="service" inputmode="numeric" placeholder="٤٥٠٠٠">
+    </label>
+    <p class="hint">حط قراءة العدّاد اللي عايز تفتكرها عندها (تغيير زيت مثلًا)، والتطبيق يحسب الباقي من آخر تعبئة.</p>
+  </section>
+</main>
+<footer>
+  <a href="privacy.html">الخصوصية</a> · تَعبِئة — كل حاجة على جهازك، مفيش سيرفر.
+</footer>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
