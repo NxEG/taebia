@@ -149,10 +149,10 @@
       var parsedAt = parseAt(atT.value);
       if (!parsedAt) {
         ev.preventDefault();
-        showErr('التاريخ مش مفهوم — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م، ومش هيتسجل حاجة غير لما يبقى صح.');
+        showErr('اكتب التاريخ زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م — مش هيتسجل حاجة غير لما يبقى صح.');
         atT.focus();
         var hh = document.getElementById('athint');
-        if (hh) { hh.classList.add('bad'); hh.textContent = 'التاريخ مش مفهوم — مش هيتسجل حاجة.'; }
+        if (hh) { hh.classList.add('bad'); hh.textContent = 'التاريخ مش مفهوم'; }
         return;
       }
       document.getElementById('at').value = parsedAt;
