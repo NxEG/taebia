@@ -99,3 +99,6 @@ a,footer a{color:var(--link)}
   :root:not([data-theme="light"]) .bad{color:#f0907f}
 }
 ::placeholder{color:var(--muted);opacity:1}
+.bad{color:#8c2f2f !important}
+:root[data-theme="dark"] .bad{color:#f0907f !important}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .bad{color:#f0907f !important}}
