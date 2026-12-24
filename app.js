@@ -47,7 +47,7 @@
     var t = document.getElementById('atText'), h = document.getElementById('at');
     if (!t || !h) return;
     syncAtText();
-    t.addEventListener('focus', function () { t.select(); });
+    // من غير select() على focus — سلوكها على iOS مش مضمون، والسيبة الافتراضي أأمن
     t.addEventListener('change', function () {
       var iso = parseAt(t.value), hint = document.getElementById('athint');
       if (iso) { h.value = iso; t.value = fmtAt(iso); if (hint) hint.textContent = 'هتتسجل بتاريخ ' + fmtAt(iso).replace(' · ', ' الساعة '); }
