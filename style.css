@@ -63,3 +63,33 @@ footer a{color:var(--brand2)}
 
 /* إصلاح تباين الروابط (كان ٣٫٧٣) */
 a,footer a{color:#1b4b42}
+
+/* ================= تَعبِئة — الوضع الداكن ================= */
+:root{--brand-ink:var(--brand);--link:var(--brand2)}
+h2{color:var(--brand-ink)}
+.ghost{background:var(--card);color:var(--brand-ink)}
+a,footer a{color:var(--link)}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f1614;--card:#161f1c;--line:#26332f;--ink:#eef4f2;--muted:#a9bdb8;
+  --brand-ink:#9fd8c7;--link:#7fcbb5;
+}
+:root[data-theme="dark"] .note{background:#1b2723;border-color:#2f403a;color:#dbeae4}
+:root[data-theme="dark"] .note b{color:#eaf5ef}
+:root[data-theme="dark"] .err,:root[data-theme="dark"] .del{color:#f0907f}
+:root[data-theme="dark"] input{background:var(--card);color:var(--ink)}
+:root[data-theme="dark"] .list li{background:#141d1a}
+:root[data-theme="dark"] .top{box-shadow:inset 0 -1px 0 var(--line)}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f1614;--card:#161f1c;--line:#26332f;--ink:#eef4f2;--muted:#a9bdb8;
+    --brand-ink:#9fd8c7;--link:#7fcbb5;
+  }
+  :root:not([data-theme="light"]) .note{background:#1b2723;border-color:#2f403a;color:#dbeae4}
+  :root:not([data-theme="light"]) .note b{color:#eaf5ef}
+  :root:not([data-theme="light"]) .err,:root:not([data-theme="light"]) .del{color:#f0907f}
+  :root:not([data-theme="light"]) input{background:var(--card);color:var(--ink)}
+  :root:not([data-theme="light"]) .list li{background:#141d1a}
+  :root:not([data-theme="light"]) .top{box-shadow:inset 0 -1px 0 var(--line)}
+}
