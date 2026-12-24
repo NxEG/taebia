@@ -144,6 +144,19 @@
   function showErr(m) { $('#err').textContent = m || ''; }
 
   $('#form').addEventListener('submit', function (ev) {
+    var atT = document.getElementById('atText');
+    if (atT) {
+      var parsedAt = parseAt(atT.value);
+      if (!parsedAt) {
+        ev.preventDefault();
+        showErr('التاريخ مش مفهوم — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م، ومش هيتسجل حاجة غير لما يبقى صح.');
+        atT.focus();
+        var hh = document.getElementById('athint');
+        if (hh) { hh.classList.add('bad'); hh.textContent = 'التاريخ مش مفهوم — مش هيتسجل حاجة.'; }
+        return;
+      }
+      document.getElementById('at').value = parsedAt;
+    }
     ev.preventDefault(); showErr('');
     var km = T.toEn($('#km').value);
     var liters = T.toEn($('#liters').value);
@@ -157,7 +170,7 @@
     state.fills.push({ id: T.makeId(), km: parseFloat(km), liters: parseFloat(liters), price: parseFloat(price), at: at, note: $('#note').value.trim().slice(0, 80) });
     save();
     $('#km').value = ''; $('#liters').value = ''; $('#price').value = ''; $('#note').value = '';
-    $('#at').value = localNowValue(); syncAtText(); updateAtHint();
+    $('#at').value = localNowValue(); syncAtText(); updateAtHint(); var hh2=document.getElementById('athint'); if(hh2) hh2.classList.remove('bad');
     render(); $('#km').focus();
   });
 
