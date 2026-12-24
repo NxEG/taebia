@@ -50,8 +50,8 @@
     // من غير select() على focus — سلوكها على iOS مش مضمون، والسيبة الافتراضي أأمن
     t.addEventListener('change', function () {
       var iso = parseAt(t.value), hint = document.getElementById('athint');
-      if (iso) { h.value = iso; t.value = fmtAt(iso); if (hint) hint.textContent = 'هتتسجل بتاريخ ' + fmtAt(iso).replace(' · ', ' الساعة '); }
-      else if (t.value.trim()) { if (hint) hint.textContent = 'مش قادر أقرا التاريخ ده — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م'; }
+      if (iso) { h.value = iso; t.value = fmtAt(iso); if (hint) { hint.textContent = 'هتتسجل بتاريخ ' + fmtAt(iso).replace(' · ', ' الساعة '); hint.classList.remove('bad'); } }
+      else if (t.value.trim()) { if (hint) { hint.textContent = 'مش قادر أقرا التاريخ ده — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م'; hint.classList.add('bad'); } }
     });
   })();
   'use strict';
