@@ -60,3 +60,6 @@ footer a{color:var(--brand2)}
   .card{border:0;padding:0}
   .list li{break-inside:avoid;background:#fff}
 }
+
+/* إصلاح تباين الروابط (كان ٣٫٧٣) */
+a,footer a{color:#1b4b42}
