@@ -1,4 +1,59 @@
 (function () {
+  /* ===== حقل تاريخ عربي (عرض عربي + تخزين ISO) ===== */
+  var AR_D = '٠١٢٣٤٥٦٧٨٩';
+  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function toEnDigits(s) { return String(s).replace(/[٠-٩]/g, function (c) { return String(AR_D.indexOf(c)); }).replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); }); }
+  function toArDigits(s) { return String(s).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtAt(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if (!m) return '';
+    var d = +m[3], mo = +m[2] - 1, h = +m[4], mi = +m[5];
+    var h12 = h % 12; if (h12 === 0) h12 = 12;
+    return toArDigits(d) + ' ' + AR_MONTHS[mo] + ' ' + toArDigits(m[1]) + ' · ' + toArDigits(h12) + ':' + toArDigits(pad2(mi)) + ' ' + (h < 12 ? 'ص' : 'م');
+  }
+  function parseAt(text) {
+    var s = toEnDigits(String(text || '')).replace(/[\u066B\u066C\u060C]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    var pm = /(م|pm)/i.test(s), am = /(ص|am)/i.test(s);
+    s = s.replace(/[صم]|am|pm/gi, ' ').trim();
+    var d, mo, y, hh = 0, mi = 0, mm;
+    mm = s.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})(?:[ T·,]+(\d{1,2}):(\d{2}))?/);
+    if (mm) { d = +mm[1]; mo = +mm[2] - 1; y = +mm[3]; if (mm[4]) { hh = +mm[4]; mi = +mm[5]; } }
+    else if ((mm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T·,]+(\d{1,2}):(\d{2}))?/))) { y = +mm[1]; mo = +mm[2] - 1; d = +mm[3]; if (mm[4]) { hh = +mm[4]; mi = +mm[5]; } }
+    else {
+      var name = null, idx = -1;
+      for (var i = 0; i < AR_MONTHS.length; i++) { if (s.indexOf(AR_MONTHS[i]) >= 0) { name = AR_MONTHS[i]; idx = i; break; } }
+      if (name) {
+        mm = s.replace(name, ' ').match(/(\d{1,2})/g);
+        var y4 = s.match(/(\d{4})/);
+        if (mm && y4) { d = +mm[0]; mo = idx; y = +y4[1]; }
+        var t = s.match(/(\d{1,2}):(\d{2})/); if (t) { hh = +t[1]; mi = +t[2]; }
+      }
+    }
+    if (y === undefined || mo === undefined || d === undefined || isNaN(y) || isNaN(d) || d < 1 || d > 31 || mo < 0 || mo > 11) return null;
+    if (pm && hh < 12) hh += 12; if (am && hh === 12) hh = 0;
+    if (hh > 23 || mi > 59) return null;
+    var dt = new Date(y, mo, d, hh, mi);
+    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+    return y + '-' + pad2(mo + 1) + '-' + pad2(d) + 'T' + pad2(hh) + ':' + pad2(mi);
+  }
+  var syncAtText = function () {
+    var t = document.getElementById('atText'), h = document.getElementById('at');
+    if (!t || !h) return;
+    if (document.activeElement !== t) t.value = fmtAt(h.value);
+  };
+  (function initAtText() {
+    var t = document.getElementById('atText'), h = document.getElementById('at');
+    if (!t || !h) return;
+    syncAtText();
+    t.addEventListener('focus', function () { t.select(); });
+    t.addEventListener('change', function () {
+      var iso = parseAt(t.value), hint = document.getElementById('athint');
+      if (iso) { h.value = iso; t.value = fmtAt(iso); if (hint) hint.textContent = 'هتتسجل بتاريخ ' + fmtAt(iso).replace(' · ', ' الساعة '); }
+      else if (t.value.trim()) { if (hint) hint.textContent = 'مش قادر أقرا التاريخ ده — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م'; }
+    });
+  })();
   'use strict';
   var T = window.TAE;
   var KEY = 'taebia.log.v1';
@@ -138,60 +193,6 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
 
-  /* ===== حقل تاريخ عربي (عرض عربي + تخزين ISO) ===== */
-  var AR_D = '٠١٢٣٤٥٦٧٨٩';
-  var AR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-  function toEnDigits(s) { return String(s).replace(/[٠-٩]/g, function (c) { return String(AR_D.indexOf(c)); }).replace(/[۰-۹]/g, function (c) { return String('۰۱۲۳۴۵۶۷۸۹'.indexOf(c)); }); }
-  function toArDigits(s) { return String(s).replace(/[0-9]/g, function (d) { return AR_D[+d]; }); }
-  function pad2(n) { return (n < 10 ? '0' : '') + n; }
-  function fmtAt(iso) {
-    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-    if (!m) return '';
-    var d = +m[3], mo = +m[2] - 1, h = +m[4], mi = +m[5];
-    var h12 = h % 12; if (h12 === 0) h12 = 12;
-    return toArDigits(d) + ' ' + AR_MONTHS[mo] + ' ' + toArDigits(m[1]) + ' · ' + toArDigits(h12) + ':' + toArDigits(pad2(mi)) + ' ' + (h < 12 ? 'ص' : 'م');
-  }
-  function parseAt(text) {
-    var s = toEnDigits(String(text || '')).replace(/[\u066B\u066C\u060C]/g, ' ').replace(/\s+/g, ' ').trim();
-    if (!s) return null;
-    var pm = /(م|pm)/i.test(s), am = /(ص|am)/i.test(s);
-    s = s.replace(/[صم]|am|pm/gi, ' ').trim();
-    var d, mo, y, hh = 0, mi = 0, mm;
-    mm = s.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})(?:[ T·,]+(\d{1,2}):(\d{2}))?/);
-    if (mm) { d = +mm[1]; mo = +mm[2] - 1; y = +mm[3]; if (mm[4]) { hh = +mm[4]; mi = +mm[5]; } }
-    else if ((mm = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T·,]+(\d{1,2}):(\d{2}))?/))) { y = +mm[1]; mo = +mm[2] - 1; d = +mm[3]; if (mm[4]) { hh = +mm[4]; mi = +mm[5]; } }
-    else {
-      var name = null, idx = -1;
-      for (var i = 0; i < AR_MONTHS.length; i++) { if (s.indexOf(AR_MONTHS[i]) >= 0) { name = AR_MONTHS[i]; idx = i; break; } }
-      if (name) {
-        mm = s.replace(name, ' ').match(/(\d{1,2})/g);
-        var y4 = s.match(/(\d{4})/);
-        if (mm && y4) { d = +mm[0]; mo = idx; y = +y4[1]; }
-        var t = s.match(/(\d{1,2}):(\d{2})/); if (t) { hh = +t[1]; mi = +t[2]; }
-      }
-    }
-    if (y === undefined || mo === undefined || d === undefined || isNaN(y) || isNaN(d) || d < 1 || d > 31 || mo < 0 || mo > 11) return null;
-    if (pm && hh < 12) hh += 12; if (am && hh === 12) hh = 0;
-    if (hh > 23 || mi > 59) return null;
-    var dt = new Date(y, mo, d, hh, mi);
-    if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
-    return y + '-' + pad2(mo + 1) + '-' + pad2(d) + 'T' + pad2(hh) + ':' + pad2(mi);
-  }
-  function syncAtText() {
-    var t = document.getElementById('atText'), h = document.getElementById('at');
-    if (!t || !h) return;
-    if (document.activeElement !== t) t.value = fmtAt(h.value);
-  }
-  (function initAtText() {
-    var t = document.getElementById('atText'), h = document.getElementById('at');
-    if (!t || !h) return;
-    syncAtText();
-    t.addEventListener('focus', function () { t.select(); });
-    t.addEventListener('change', function () {
-      var iso = parseAt(t.value), hint = document.getElementById('athint');
-      if (iso) { h.value = iso; t.value = fmtAt(iso); if (hint) hint.textContent = 'هتتسجل بتاريخ ' + fmtAt(iso).replace(' · ', ' الساعة '); }
-      else if (t.value.trim()) { if (hint) hint.textContent = 'مش قادر أقرا التاريخ ده — اكتبه زي: ٢٤ ديسمبر ٢٠٢٦ · ١٢:٤٠ م'; }
-    });
-  })();
+
 
 })();
