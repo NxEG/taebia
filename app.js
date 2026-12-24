@@ -15,8 +15,8 @@
   function parseAt(text) {
     var s = toEnDigits(String(text || '')).replace(/[\u066B\u066C\u060C]/g, ' ').replace(/\s+/g, ' ').trim();
     if (!s) return null;
-    var pm = /(م|pm)/i.test(s), am = /(ص|am)/i.test(s);
-    s = s.replace(/[صم]|am|pm/gi, ' ').trim();
+    var pm = /(^|\s)م\s*$/i.test(s) || /\bpm\b/i.test(s), am = /(^|\s)ص\s*$/i.test(s) || /\bam\b/i.test(s);
+    s = s.replace(/\s*[صم]\s*$/, '').replace(/\b(am|pm)\b/gi, ' ').replace(/\s+/g, ' ').trim();
     var d, mo, y, hh = 0, mi = 0, mm;
     mm = s.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*(\d{4})(?:[ T·,]+(\d{1,2}):(\d{2}))?/);
     if (mm) { d = +mm[1]; mo = +mm[2] - 1; y = +mm[3]; if (mm[4]) { hh = +mm[4]; mi = +mm[5]; } }
